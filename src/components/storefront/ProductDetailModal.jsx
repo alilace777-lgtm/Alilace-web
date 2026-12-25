@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Minus, Plus, Ruler } from '../common/Icons.jsx';
+import { X, Minus, Plus, Ruler, MessageCircle } from '../common/Icons.jsx';
 import TextileSwatchSVG from '../common/TextileSwatchSVG.jsx';
 import { getTierDiscountPct } from '../../utils/pricing.js';
 import { DEFAULT_TIERS } from '../../data/initialProducts.js';
@@ -7,6 +7,7 @@ import { DEFAULT_TIERS } from '../../data/initialProducts.js';
 export default function ProductDetailModal({
   product,
   currency,
+  whatsappNumber = '',
   onClose,
   onAddToCart,
   onOpenCalc,
@@ -35,6 +36,17 @@ export default function ProductDetailModal({
   const rawTotal = product.price * qty;
   const finalTotal = rawTotal - Math.round((rawTotal * discountPct) / 100);
 
+  const waDigits = String(whatsappNumber || '').replace(/\D/g, '');
+  const buildWaUrl = (msg) =>
+    waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}` : '';
+
+  const restockUrl = buildWaUrl(
+    `Assalam-o-Alaikum! Please notify me when ${product.sku} - ${product.name} (${color}, ${width}) is back in stock.`
+  );
+  const wholesaleUrl = buildWaUrl(
+    `Assalam-o-Alaikum! I would like to inquire about wholesale / custom dyeing for ${product.sku} - ${product.name} (${color}, ${width}).`
+  );
+
   return (
     <div
       className="fixed inset-0 z-50 bg-[#0D1A2E]/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -62,6 +74,11 @@ export default function ProductDetailModal({
           <span className="absolute top-4 left-4 px-2.5 py-1 rounded bg-cobalt text-white text-xs font-mono font-semibold border border-[#9B8663]/40">
             {product.sku}
           </span>
+          {product.stock > 0 && product.stock <= 15 && (
+            <span className="absolute top-4 right-4 px-2.5 py-1 rounded bg-amber-700 text-white text-[11px] font-bold">
+              Only {product.stock} {product.unit}s left
+            </span>
+          )}
         </div>
 
         <div className="p-6 flex flex-col justify-between gap-4 max-h-[85vh] overflow-y-auto">
@@ -191,18 +208,43 @@ export default function ProductDetailModal({
             </div>
           </div>
 
-          <button
-            onClick={() => onAddToCart({ color, width, qty })}
-            disabled={product.stock <= 0 || qty <= 0}
-            className="w-full py-3 rounded-xl bg-cobalt text-white text-sm font-semibold hover:bg-cobalt-royal transition disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
-          >
-            {product.stock <= 0
-              ? 'Out of Stock'
-              : `Add to Bag · ${currency} ${finalTotal.toLocaleString()}`}
-            {product.stock > 0 && discountPct > 0 && (
-              <span className="text-[11px] text-[#C9B693]">({discountPct}% off)</span>
+          <div className="space-y-2">
+            {product.stock <= 0 && restockUrl ? (
+              <a
+                href={restockUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-xl bg-cobalt text-white text-sm font-semibold hover:bg-cobalt-royal transition flex items-center justify-center gap-2 shadow-md"
+              >
+                <MessageCircle className="w-4 h-4 text-[#C9B693]" /> Out of Stock — Notify on WhatsApp
+              </a>
+            ) : (
+              <button
+                onClick={() => onAddToCart({ color, width, qty })}
+                disabled={product.stock <= 0 || qty <= 0}
+                className="w-full py-3 rounded-xl bg-cobalt text-white text-sm font-semibold hover:bg-cobalt-royal transition disabled:opacity-40 flex items-center justify-center gap-2 shadow-md"
+              >
+                {product.stock <= 0
+                  ? 'Out of Stock'
+                  : `Add to Bag · ${currency} ${finalTotal.toLocaleString()}`}
+                {product.stock > 0 && discountPct > 0 && (
+                  <span className="text-[11px] text-[#C9B693]">({discountPct}% off)</span>
+                )}
+              </button>
             )}
-          </button>
+
+            {wholesaleUrl && product.stock > 0 && (
+              <a
+                href={wholesaleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2 rounded-xl bg-white border border-porcelain hover:border-[#1E3A63] text-[11px] font-semibold text-royal transition flex items-center justify-center gap-1.5"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-antique" />
+                Wholesale / Custom Dyeing Inquiry
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>

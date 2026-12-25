@@ -292,6 +292,13 @@ export default function StorefrontView({
     }
   };
 
+  const whatsappDigits = String(normalizedSettings.whatsappNumber || '').replace(/\D/g, '');
+  const whatsappChatUrl = whatsappDigits
+    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+        `Assalam-o-Alaikum ${normalizedSettings.storeName || 'Ali Lace'}! I have a question about a lace / bulk wholesale order.`
+      )}`
+    : '';
+
   return (
     <div className="min-h-screen flex flex-col bg-marble text-cobalt">
       <Header
@@ -411,6 +418,19 @@ export default function StorefrontView({
           }}
           onClose={() => setIsCalcOpen(false)}
         />
+      )}
+
+      {whatsappChatUrl && (
+        <a
+          href={whatsappChatUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1E3A63] hover:bg-[#132540] text-white text-xs font-semibold shadow-xl border border-[#C9B693]/60 transition"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          WhatsApp Atelier
+        </a>
       )}
     </div>
   );

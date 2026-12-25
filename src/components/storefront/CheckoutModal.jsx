@@ -67,10 +67,10 @@ export default function CheckoutModal({
       ...(order.notes ? [`Notes: ${order.notes}`] : []),
     ].join('\n');
 
-  const buildWhatsAppUrl = (order) =>
-    `https://wa.me/${encodeURIComponent(settings.whatsappNumber)}?text=${encodeURIComponent(
-      formatOrderText(order)
-    )}`;
+  const buildWhatsAppUrl = (order) => {
+    const digits = String(settings.whatsappNumber || '').replace(/\D/g, '');
+    return `https://wa.me/${digits}?text=${encodeURIComponent(formatOrderText(order))}`;
+  };
 
   const handleCopySummary = async (order) => {
     const ok = await copyTextSafely(formatOrderText(order));

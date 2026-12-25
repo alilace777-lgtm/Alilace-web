@@ -14,7 +14,8 @@ export default function ProductCard({ product, currency, onOpen, onQuickAdd }) {
   }, [imageUrl]);
 
   const activeColor = product.colors[colorIdx] || { name: 'Royal Cobalt', hex: '#1E3A63' };
-  const isLow = product.stock <= 40;
+  const isOut = product.stock <= 0;
+  const isLow = product.stock > 0 && product.stock <= 15;
   const maxTier = Math.max(0, ...(product.wholesaleTiers || []).map((t) => t.discountPct));
 
   return (
@@ -30,24 +31,33 @@ export default function ProductCard({ product, currency, onOpen, onQuickAdd }) {
               alt={product.name}
               loading="lazy"
               onError={() => setImgFailed(true)}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              className={`w-full h-full object-cover group-hover:scale-105 transition duration-500 ${
+                isOut ? 'opacity-60 grayscale-[35%]' : ''
+              }`}
             />
           ) : (
             <TextileSwatchSVG
               category={product.category}
               color={activeColor.hex}
-              className="w-full h-full group-hover:scale-105 transition duration-500"
+              className={`w-full h-full group-hover:scale-105 transition duration-500 ${
+                isOut ? 'opacity-60' : ''
+              }`}
             />
           )}
           <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#132540]/90 text-white text-[10px] font-mono font-semibold border border-[#9B8663]/40">
             {product.sku}
           </span>
-          {isLow && (
-            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold">
-              Limited
+          {isOut && (
+            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-red-700 text-white text-[10px] font-bold">
+              Out of Stock
             </span>
           )}
-          {!isLow && maxTier > 0 && (
+          {isLow && (
+            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold">
+              Only {product.stock} left
+            </span>
+          )}
+          {!isOut && !isLow && maxTier > 0 && (
             <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-white/95 text-royal border border-porcelain text-[10px] font-bold">
               Up to {maxTier}% off
             </span>
@@ -72,8 +82,14 @@ export default function ProductCard({ product, currency, onOpen, onQuickAdd }) {
             </span>
             <span className="text-xs text-slate-ink">/ {product.unit}</span>
           </div>
-          <p className={`text-[11px] mt-1 font-medium ${isLow ? 'text-amber-700' : 'text-royal'}`}>
-            {product.stock.toLocaleString()} {product.unit}s ready
+          <p
+            className={`text-[11px] mt-1 font-medium ${
+              isOut ? 'text-red-700' : isLow ? 'text-amber-700' : 'text-royal'
+            }`}
+          >
+            {isOut
+              ? 'Sold out — tap to request restock'
+              : `${product.stock.toLocaleString()} ${product.unit}s ready`}
           </p>
         </div>
 
@@ -96,10 +112,10 @@ export default function ProductCard({ product, currency, onOpen, onQuickAdd }) {
           </div>
           <button
             onClick={() => onQuickAdd(activeColor.name)}
-            disabled={product.stock === 0}
+            disabled={isOut}
             className="px-3.5 py-1.5 rounded-full bg-cobalt text-white text-xs font-semibold hover:bg-cobalt-royal disabled:opacity-40 transition flex items-center gap-1"
           >
-            <Plus className="w-3.5 h-3.5" /> Add
+            <Plus className="w-3.5 h-3.5" /> {isOut ? 'Sold Out' : 'Add'}
           </button>
         </div>
       </div>
